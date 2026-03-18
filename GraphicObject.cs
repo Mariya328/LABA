@@ -10,7 +10,7 @@ namespace Lab2.Abstract
         private string name;
         private string color;
 
-        // Публичные свойства с аксессорами
+        // Публичные свойства 
         public double X
         {
             get { return x; }
@@ -59,7 +59,6 @@ namespace Lab2.Abstract
             Console.WriteLine($"  Новая позиция: ({x:F2}, {y:F2})");
         }
 
-        // Абстрактный метод 
         public abstract void Draw();
 
         // Виртуальный метод для получения информации

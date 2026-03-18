@@ -4,12 +4,6 @@ using Lab2.Abstract;
 using Lab2.Shapes;
 using Lab2.Enums;
 
-namespace Lab2
-{
-    class Program
-    {
-        static void Main(string[] args)
-        {
             Console.WriteLine("            ЛАБОРАТОРНАЯ РАБОТА №2 - ВАРИАНТ 17");
             Console.WriteLine("    GraphicObject (X,Y) + VectorGraphic и RasterImage");
 
@@ -19,13 +13,13 @@ namespace Lab2
             // Создание векторного объекта с инкапсулированными полями
             VectorGraphic vector = new VectorGraphic(100, 150, "Мой вектор", "Blue");
 
-            // Доступ через свойства (get/set)
+            // Доступ через свойства get/set
             Console.WriteLine($"Создан векторный объект:");
             Console.WriteLine($"  Имя: {vector.Name} (get)");
             Console.WriteLine($"  Позиция: X={vector.X}, Y={vector.Y} (get)");
             Console.WriteLine($"  Цвет: {vector.Color} (get)");
 
-            // Изменение через свойства (set)
+            // Изменение через свойства set
             vector.Name = "Звезда";
             vector.Color = "Red";
             vector.StrokeWidth = 2.5;
@@ -56,7 +50,7 @@ namespace Lab2
             line.AddPoint(200, 400);
             objects.Add(line);
 
-            // Создаем растровые объекты
+            // Создаем объекты
             RasterImage photo = new RasterImage(400, 150, 1920, 1080, "photos/landscape.jpg",
                                                 "Фото пейзажа", "TrueColor");
             photo.BitDepth = 32;
@@ -69,7 +63,7 @@ namespace Lab2
             icon.BitDepth = 24;
             objects.Add(icon);
 
-            // Демонстрация полиморфизма - вызываем Draw() для всех объектов
+            // полиморфизм вызываем Draw для всех объектов
             Console.WriteLine("\n ПОЛИМОРФНЫЙ ВЫЗОВ МЕТОДА Draw():");
             foreach (var obj in objects)
             {
@@ -96,7 +90,6 @@ namespace Lab2
 
             RasterImage testImage = new RasterImage(700, 400, 100, 100, "test.png", "Тестовое изображение");
 
-            // Тестируем разные методы интерполяции
             InterpolationMode[] modes = {
                 InterpolationMode.NearestNeighbor,
                 InterpolationMode.Bilinear,
@@ -134,8 +127,8 @@ namespace Lab2
             for (int i = 0; i < 3; i++)
             {
                 Console.WriteLine($"\n Шаг {i + 1} ");
-                qualityDemo.Scale(0.7);  // уменьшаем
-                qualityDemo.Scale(1.5);  // увеличиваем обратно
+                qualityDemo.Scale(0.7);  
+                qualityDemo.Scale(1.5);  
             }
 
             //  ЧАСТЬ 7: ДОПОЛНИТЕЛЬНЫЕ МЕТОДЫ 
@@ -193,6 +186,3 @@ namespace Lab2
 
             Console.WriteLine("Нажмите любую клавишу для завершения...");
             Console.ReadKey();
-        }
-    }
-}

@@ -7,15 +7,15 @@ using Lab2.Shapes;
 
 namespace Lab2.Shapes
 {
-    //инкапсуляция
+
     public class VectorGraphic : GraphicObject
     {
-        // Приватные поля
+
         private List<Point> points;
         private bool isClosed;
         private double strokeWidth;
 
-        // Публичные свойства
+
         public IReadOnlyList<Point> Points
         {
             get { return points.AsReadOnly(); }
@@ -38,7 +38,7 @@ namespace Lab2.Shapes
             get { return points.Count; }
         }
 
-        // Конструкторы
+
         public VectorGraphic(double x, double y, string name = "VectorGraphic", string color = "Black")
             : base(x, y, name, color)
         {
@@ -46,7 +46,7 @@ namespace Lab2.Shapes
             isClosed = false;
             strokeWidth = 1.0;
         }
-
+        
         public VectorGraphic(double x, double y, Point[] initialPoints, string name = "VectorGraphic", string color = "Black")
             : base(x, y, name, color)
         {
@@ -55,10 +55,9 @@ namespace Lab2.Shapes
             strokeWidth = 1.0;
         }
 
-        // Переопределение метода масштабирования
+
         public override void Scale(double factor)
         {
-            // базовый метод для масштабирования 
             base.Scale(factor);
 
             Console.WriteLine($"ВЕКТОР Масштабирование всех точек с коэффициентом {factor:F2}");
