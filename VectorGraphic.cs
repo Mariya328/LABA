@@ -1,248 +1,193 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using Lab2.Abstract;
+using Lab2.Shapes;
 
-namespace лаба1
+namespace Lab2.Shapes
 {
-
-    internal class VectorGraphic
+    //инкапсуляция
+    public class VectorGraphic : GraphicObject
     {
         // Приватные поля
-        private string name;
-        private Point[] points;
-        private string fillColor;
-        private string outlineColor;
-        private int pointCount;
+        private List<Point> points;
+        private bool isClosed;
+        private double strokeWidth;
 
-        // Свойства
-        public string Name
+        // Публичные свойства
+        public IReadOnlyList<Point> Points
         {
-            get { return name; }
-            set { name = value; }
+            get { return points.AsReadOnly(); }
         }
 
-        public Point[] Points
+        public bool IsClosed
         {
-            get { return points; }
-            set { points = value; }
+            get { return isClosed; }
+            set { isClosed = value; }
         }
 
-        public string FillColor
+        public double StrokeWidth
         {
-            get { return fillColor; }
-            set { fillColor = value; }
+            get { return strokeWidth; }
+            set { strokeWidth = value > 0 ? value : 1; }
         }
 
-        public string OutlineColor
+        public int PointCount
         {
-            get { return outlineColor; }
-            set { outlineColor = value; }
+            get { return points.Count; }
         }
 
-        // Конструктор
-        public VectorGraphic(string name, string fillColor, string outlineColor, int maxPoints = 100)
+        // Конструкторы
+        public VectorGraphic(double x, double y, string name = "VectorGraphic", string color = "Black")
+            : base(x, y, name, color)
         {
-            this.name = name;
-            this.points = new Point[maxPoints];
-            this.fillColor = fillColor;
-            this.outlineColor = outlineColor;
-            this.pointCount = 0;
+            points = new List<Point>();
+            isClosed = false;
+            strokeWidth = 1.0;
         }
 
-        // Конструктор с начальными точками
-        public VectorGraphic(string name, string fillColor, string outlineColor, Point[] initialPoints)
+        public VectorGraphic(double x, double y, Point[] initialPoints, string name = "VectorGraphic", string color = "Black")
+            : base(x, y, name, color)
         {
-            this.name = name;
-            this.points = new Point[initialPoints.Length];
-            this.fillColor = fillColor;
-            this.outlineColor = outlineColor;
+            points = new List<Point>(initialPoints);
+            isClosed = false;
+            strokeWidth = 1.0;
+        }
 
+        // Переопределение метода масштабирования
+        public override void Scale(double factor)
+        {
+            // базовый метод для масштабирования 
+            base.Scale(factor);
 
-            this.pointCount = initialPoints.Length;
-            for (int i = 0; i < initialPoints.Length; i++)
+            Console.WriteLine($"ВЕКТОР Масштабирование всех точек с коэффициентом {factor:F2}");
+            
+            foreach (var point in points)
             {
-                this.points[i] = initialPoints[i];
+                double relativeX = point.X - X;
+                double relativeY = point.Y - Y;
+
+                relativeX *= factor;
+                relativeY *= factor;
+
+                point.X = X + relativeX;
+                point.Y = Y + relativeY;
+            }
+
+            Console.WriteLine($"  Все {points.Count} точек масштабированы");
+        }
+
+
+        public override void Draw()
+        {
+            Console.WriteLine($"\n ОТРИСОВКА ВЕКТОРНОГО ОБЪЕКТА: {Name}");
+            Console.WriteLine($"  Позиция: ({X:F2}, {Y:F2})");
+            Console.WriteLine($"  Цвет: {Color}");
+            Console.WriteLine($"  Толщина линии: {strokeWidth}");
+            Console.WriteLine($"  Замкнутый контур: {(isClosed ? "да" : "нет")}");
+            Console.WriteLine($"  Количество точек: {points.Count}");
+
+            if (points.Count > 0)
+            {
+                Console.WriteLine("  Точки контура:");
+                for (int i = 0; i < points.Count; i++)
+                {
+                    Console.WriteLine($"    {i + 1}. {points[i]}");
+                }
+
+
+                double perimeter = CalculatePerimeter();
+                Console.WriteLine($"  Периметр: {perimeter:F2}");
+
+         
+
+                if (isClosed && points.Count >= 3)
+                {
+                    double area = CalculateArea();
+                    Console.WriteLine($"  Площадь: {area:F2}");
+                }
             }
         }
 
-        // Метод добавления одной точки
-        // сигнатура 1 addpoint(point)
+
+        public override string GetInfo()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append(base.GetInfo());
+            sb.Append($", векторный объект, точек: {points.Count}, замкнут: {isClosed}");
+            return sb.ToString();
+        }
+
         public void AddPoint(Point point)
         {
-
-            if (pointCount >= points.Length)
-            {
-                Console.WriteLine("Ошибка: достигнут максимальный размер массива!");
-                return;
-            }
-
-            points[pointCount] = point;
-            pointCount++;
-
-            Console.WriteLine($"Точка ({point.X}, {point.Y}) добавлена в график '{name}'");
+            points.Add(point);
+            Console.WriteLine($"Точка {point} добавлена в векторный объект '{Name}'");
         }
 
-        // Метод добавления нескольких точек
-        //сигнатура 2 AddPoints(Point[])
-        public void AddPoints(Point[] newPoints)
+        public void AddPoint(double x, double y)
         {
-
-            if (pointCount + newPoints.Length > points.Length)
-            {
-                Console.WriteLine("Ошибка: недостаточно места в массиве!");
-                return;
-            }
-
-            for (int i = 0; i < newPoints.Length; i++)
-            {
-                points[pointCount] = newPoints[i];
-                pointCount++;
-            }
-
-            Console.WriteLine($"Добавлено {newPoints.Length} точек в график '{name}'");
+            points.Add(new Point(x, y));
+            Console.WriteLine($"Точка ({x:F2}, {y:F2}) добавлена в векторный объект '{Name}'");
         }
 
-        // Метод удаления точки по индексу
-        // Сигнатура 3: RemovePoint(int, out Point)
-        public bool RemovePoint(int index, out Point removedPoint)
+        public bool RemovePointAt(int index)
         {
-            removedPoint = null;
-
-            if (index < 0 || index >= pointCount)
+            if (index >= 0 && index < points.Count)
             {
-                Console.WriteLine($"Ошибка: точка с индексом {index} не найдена");
-                return false;
+                Point removed = points[index];
+                points.RemoveAt(index);
+                Console.WriteLine($"Точка {removed} удалена из векторного объекта '{Name}'");
+                return true;
             }
-            removedPoint = points[index];
-
-
-            for (int i = index; i < pointCount - 1; i++)
-            {
-                points[i] = points[i + 1];
-            }
-
-
-            points[pointCount - 1] = null;
-            pointCount--;
-
-            Console.WriteLine($"Точка ({removedPoint.X}, {removedPoint.Y}) удалена из графика '{name}'");
-            return true;
+            return false;
         }
 
-        // Метод удаления точки по координатам сигнатура 4
-        public bool RemovePointByCoordinates(int x, int y)
+        public void ClearPoints()
         {
-
-            int indexToRemove = -1;
-            for (int i = 0; i < pointCount; i++)
-            {
-                if (points[i].X == x && points[i].Y == y)
-                {
-                    indexToRemove = i;
-                    break;
-                }
-            }
-
-            if (indexToRemove == -1)
-            {
-                Console.WriteLine($"Ошибка: точка ({x}, {y}) не найдена");
-                return false;
-            }
-
-
-            Point removed;
-            return RemovePoint(indexToRemove, out removed);
+            points.Clear();
+            Console.WriteLine($"Все точки удалены из векторного объекта '{Name}'");
         }
 
-        // Метод расчета площади
-        public double CalculateArea(ref string calculationMethod)
+        public void CloseFigure()
         {
-            if (pointCount < 3)
+            isClosed = true;
+            Console.WriteLine($"Фигура '{Name}' замкнута");
+        }
+
+        private double CalculatePerimeter()
+        {
+            if (points.Count < 2) return 0;
+
+            double perimeter = 0;
+            for (int i = 0; i < points.Count - 1; i++)
             {
-                Console.WriteLine("Недостаточно точек для расчета площади (минимум 3)");
-                return 0;
+                perimeter += points[i].DistanceTo(points[i + 1]);
             }
+
+
+            if (isClosed && points.Count > 2)
+            {
+                perimeter += points[points.Count - 1].DistanceTo(points[0]);
+            }
+
+            return perimeter;
+        }
+
+        private double CalculateArea()
+        {
+
+            if (points.Count < 3 || !isClosed) return 0;
 
             double area = 0;
-            int j = pointCount - 1;
-
-            for (int i = 0; i < pointCount; i++)
+            for (int i = 0; i < points.Count; i++)
             {
-                area += (points[j].X + points[i].X) * (points[j].Y - points[i].Y);
-                j = i;
+                int j = (i + 1) % points.Count;
+                area += points[i].X * points[j].Y;
+                area -= points[j].X * points[i].Y;
             }
 
-            area = Math.Abs(area / 2.0);
-            calculationMethod = "Формула Гаусса (метод трапеций)";
-
-            return area;
-        }
-
-
-        public void DisplayInfo()
-        {
-            Console.WriteLine($"\nИнформация о графике '{name}'");
-            Console.WriteLine($"Цвет заливки: {fillColor}");
-            Console.WriteLine($"Цвет контура: {outlineColor}");
-            Console.WriteLine($"Количество точек: {pointCount}/{points.Length} (заполнено/всего)");
-
-            if (pointCount > 0)
-            {
-                Console.WriteLine("Список точек:");
-                for (int i = 0; i < pointCount; i++)
-                {
-                    Console.WriteLine($"  {i + 1}. ({points[i].X}, {points[i].Y})");
-                }
-
-                string method = "";
-                double area = CalculateArea(ref method);
-                if (area > 0)
-                {
-                    Console.WriteLine($"Площадь фигуры: {area:F2} (метод: {method})");
-                }
-            }
-            else
-            {
-                Console.WriteLine("Точек пока нет");
-            }
-
-        }
-
-
-        public void ResizeArray(int newSize)
-        {
-            if (newSize <= points.Length)
-            {
-                Console.WriteLine("Новый размер должен быть больше текущего");
-                return;
-            }
-
-            Point[] newArray = new Point[newSize];
-            for (int i = 0; i < pointCount; i++)
-            {
-                newArray[i] = points[i];
-            }
-
-            points = newArray;
-            Console.WriteLine($"Размер массива увеличен до {newSize}");
-        }
-    }
-
-    // Класс Point
-    public class Point
-    {
-        public int X { get; set; }
-        public int Y { get; set; }
-
-        public Point(int x, int y)
-        {
-            X = x;
-            Y = y;
-        }
-
-        public override string ToString()
-        {
-            return $"({X}, {Y})";
+            return Math.Abs(area) / 2.0;
         }
     }
 }
