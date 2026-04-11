@@ -1,23 +1,22 @@
 ﻿using System;
 
-namespace Lab3
+namespace Lab4
 {
+
     public class RasterImage : GraphicObject
     {
         public int Width { get; private set; }
         public int Height { get; private set; }
 
-        public RasterImage(double x, double y, int width, int height, string name)
-            : base(x, y, name)
+        public RasterImage(double x, double y, int w, int h, string name) : base(x, y, name)
         {
-            Width = width;
-            Height = height;
+            Width = w;
+            Height = h;
         }
 
         public override void Scale(double factor)
         {
             base.Scale(factor);
-
             Width = (int)(Width * factor);
             Height = (int)(Height * factor);
         }
@@ -29,8 +28,7 @@ namespace Lab3
 
         public override bool ContainsPoint(int x, int y)
         {
-            return x >= X && x <= X + Width &&
-                   y >= Y && y <= Y + Height;
+            return x >= X && x <= X + Width && y >= Y && y <= Y + Height;
         }
     }
 }

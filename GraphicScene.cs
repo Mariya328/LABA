@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Lab3
+namespace Lab4
 {
 
     public class GraphicScene<T> where T : GraphicObject
@@ -13,14 +13,34 @@ namespace Lab3
         private static int totalCount = 0;
 
         public static int TotalObjectsCount => totalCount;
-
         public int ObjectCount => objects.Count;
 
         public void AddObject(T obj)
         {
-            objects.Add(obj);      
-            totalCount++;         
+            objects.Add(obj);
+            totalCount++;
             Console.WriteLine($"Добавлен: {obj.Name}");
+        }
+
+        public void RemoveObject(T obj)
+        {
+            if (objects.Remove(obj))
+            {
+                totalCount--;
+                Console.WriteLine($"Удалён: {obj.Name}");
+            }
+        }
+
+        public static GraphicScene<T> operator +(GraphicScene<T> scene, T obj)
+        {
+            scene.AddObject(obj);
+            return scene;
+        }
+
+        public static GraphicScene<T> operator -(GraphicScene<T> scene, T obj)
+        {
+            scene.RemoveObject(obj);
+            return scene;
         }
 
         public void ScaleAll(double factor)
@@ -39,7 +59,7 @@ namespace Lab3
         {
             Console.WriteLine($"\nСЦЕНА (объектов: {objects.Count})");
             foreach (var obj in objects)
-                obj.Draw();  
+                obj.Draw(); 
             Console.WriteLine();
         }
     }
